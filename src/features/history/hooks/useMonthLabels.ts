@@ -1,9 +1,10 @@
 import { useMemo } from "react";
 import {
-  startOfYear,
   startOfMonth,
+  addMonths,
   differenceInCalendarWeeks,
   format,
+  isBefore,
 } from "date-fns";
 
 interface MonthLabel {
@@ -11,22 +12,25 @@ interface MonthLabel {
   weekIndex: number;
 }
 
-export function useMonthLabels(year: number): MonthLabel[] {
+export function useMonthLabels(rangeStart: Date): MonthLabel[] {
   return useMemo(() => {
-    const yearStart = startOfYear(new Date(year, 0, 1));
+    const today = new Date();
     const labels: MonthLabel[] = [];
 
-    for (let month = 0; month < 12; month++) {
-      const monthStart = startOfMonth(new Date(year, month, 1));
-      const weekIndex = differenceInCalendarWeeks(monthStart, yearStart, {
+    // Start from the first month boundary after rangeStart
+    let cursor = startOfMonth(addMonths(rangeStart, 1));
+
+    while (isBefore(cursor, today) || cursor.getTime() === today.getTime()) {
+      const weekIndex = differenceInCalendarWeeks(cursor, rangeStart, {
         weekStartsOn: 0,
       });
       labels.push({
-        label: format(monthStart, "MMM"),
+        label: format(cursor, "MMM"),
         weekIndex,
       });
+      cursor = addMonths(cursor, 1);
     }
 
     return labels;
-  }, [year]);
+  }, [rangeStart]);
 }

@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useRef } from "react";
 import { View, Text, ScrollView, StyleSheet } from "react-native";
+import type { ScrollView as ScrollViewType } from "react-native";
 import { GrassSquare } from "@shared/components/GrassSquare";
 import {
   appColors,
@@ -21,7 +22,8 @@ interface GrassGridViewProps {
   totalWeeks: number;
   totalWorkouts: number;
   totalDaysWorkedOut: number;
-  targetYear: number;
+  startYear: number;
+  endYear: number;
   monthLabels: MonthLabel[];
 }
 
@@ -30,7 +32,8 @@ export function GrassGridView({
   totalWeeks,
   totalWorkouts,
   totalDaysWorkedOut,
-  targetYear,
+  startYear,
+  endYear,
   monthLabels,
 }: GrassGridViewProps) {
   const columns: (GrassCell | null)[][] = [];
@@ -41,11 +44,14 @@ export function GrassGridView({
     columns[cell.weekIndex][cell.dayOfWeek] = cell;
   }
 
+  const scrollRef = useRef<ScrollViewType>(null);
   const columnWidth = squareSize + squareGap;
 
   return (
     <View style={styles.container}>
-      <Text style={styles.year}>{targetYear}</Text>
+      <Text style={styles.year}>
+        {startYear === endYear ? `${startYear}` : `${startYear}~${endYear}`}
+      </Text>
 
       <Text style={styles.summary}>
         {totalWorkouts} {totalWorkouts === 1 ? "workout" : "workouts"} across{" "}
@@ -55,9 +61,13 @@ export function GrassGridView({
       <View style={styles.gridContainer}>
         {/* Month labels */}
         <ScrollView
+          ref={scrollRef}
           horizontal
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.scrollContent}
+          onContentSizeChange={() => {
+            scrollRef.current?.scrollToEnd({ animated: false });
+          }}
         >
           <View>
             <View style={styles.monthRow}>

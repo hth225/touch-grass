@@ -12,9 +12,16 @@ import { FloatingActionButton } from "@shared/components/FloatingActionButton";
 import { appColors } from "@shared/theme";
 
 export function HomeScreen() {
-  const { grid, totalWeeks, totalWorkouts, totalDaysWorkedOut, targetYear } =
-    useGrassGrid();
-  const monthLabels = useMonthLabels(targetYear);
+  const {
+    grid,
+    totalWeeks,
+    totalWorkouts,
+    totalDaysWorkedOut,
+    startYear,
+    endYear,
+    rangeStart,
+  } = useGrassGrid();
+  const monthLabels = useMonthLabels(rangeStart);
   const { logWorkout, todayCount } = useWorkoutLog();
   const insets = useSafeAreaInsets();
 
@@ -25,7 +32,8 @@ export function HomeScreen() {
         totalWeeks={totalWeeks}
         totalWorkouts={totalWorkouts}
         totalDaysWorkedOut={totalDaysWorkedOut}
-        targetYear={targetYear}
+        startYear={startYear}
+        endYear={endYear}
         monthLabels={monthLabels}
       />
       <FloatingActionButton
